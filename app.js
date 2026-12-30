@@ -26,6 +26,11 @@ const DEMO_BUNDLES = [
     bbox: { south: -37.8351, west: 144.9467, north: -37.7912, east: 145.0040 },
   },
   {
+    id: 'sf_st_francis',
+    url: './demos/sf_st_francis.json',
+    bbox: { south: 37.7106, west: -122.5087, north: 37.7620, east: -122.4354 },
+  },
+  {
     id: 'sf',
     url: './demos/sf.json',
     bbox: { south: 37.7454, west: -122.4388, north: 37.8022, east: -122.3898 },
@@ -91,9 +96,15 @@ const REGIONS = {
     subtitle: 'Classic UPS ORION router for right-hand traffic',
     demosLabel: 'Instant US Demos',
     routeLabel: 'No-Left-Turns',
-    defaultCenter: [37.7749, -122.4194],
+    defaultCenter: [37.7343, -122.4706],
     photonBbox: '-125.0,24.4,-66.9,49.4',
     presets: {
+      sf_st_francis: {
+        label: 'SF · St. Francis Circle',
+        bundleId: 'sf_st_francis',
+        start: { lat: 37.7285, lon: -122.4765, label: 'Stonestown Galleria, SF' },
+        end: { lat: 37.7408, lon: -122.4660, label: 'West Portal, SF' },
+      },
       sf: {
         label: 'SF · Mission → FiDi',
         bundleId: 'sf',
@@ -111,12 +122,6 @@ const REGIONS = {
         bundleId: 'sf',
         start: { lat: 37.7764, lon: -122.4243, label: 'Hayes Valley, SF' },
         end: { lat: 37.7936, lon: -122.3930, label: 'Embarcadero, SF' },
-      },
-      sf_ferry: {
-        label: 'SF · Dolores → Ferry',
-        bundleId: 'sf',
-        start: { lat: 37.7596, lon: -122.4269, label: 'Dolores Park, SF' },
-        end: { lat: 37.7955, lon: -122.3937, label: 'Ferry Building, SF' },
       },
     },
   },
@@ -159,8 +164,8 @@ const directionsSection = document.getElementById('directions-section');
 const directionsList = document.getElementById('directions-list');
 const mapHint = document.getElementById('map-hint');
 
-// Initialize Leaflet map centered on San Francisco
-const map = L.map('map', { zoomControl: true }).setView([37.7749, -122.4194], 13);
+// Initialize Leaflet map centered on St. Francis Circle, San Francisco
+const map = L.map('map', { zoomControl: true }).setView([37.7343, -122.4706], 14);
 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
@@ -1005,9 +1010,9 @@ function initFromUrlOrDefault() {
     }
   }
 
-  // Default: auto-load San Francisco (Mission -> Financial District) demo immediately
+  // Default: auto-load SF St. Francis Circle demo immediately
   applyRegion('us', false);
-  loadPreset('us', 'sf');
+  loadPreset('us', 'sf_st_francis');
 }
 
 initFromUrlOrDefault();
