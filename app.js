@@ -123,7 +123,7 @@ const REGIONS = {
 };
 
 // State
-let currentRegion = 'au';
+let currentRegion = 'us';
 let activePresetKey = null;
 let startPoint = null;
 let endPoint = null;
@@ -159,8 +159,8 @@ const directionsSection = document.getElementById('directions-section');
 const directionsList = document.getElementById('directions-list');
 const mapHint = document.getElementById('map-hint');
 
-// Initialize Leaflet map centered on Brisbane (Milton Rd)
-const map = L.map('map', { zoomControl: true }).setView([-27.472, 152.999], 13);
+// Initialize Leaflet map centered on San Francisco
+const map = L.map('map', { zoomControl: true }).setView([37.7749, -122.4194], 13);
 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
@@ -1005,9 +1005,9 @@ function initFromUrlOrDefault() {
     }
   }
 
-  // Default: auto-load Brisbane (Milton Rd) public-landmark demo immediately
-  applyRegion('au', false);
-  loadPreset('au', 'brisbane');
+  // Default: auto-load San Francisco (Mission -> Financial District) demo immediately
+  applyRegion('us', false);
+  loadPreset('us', 'sf');
 }
 
 initFromUrlOrDefault();
