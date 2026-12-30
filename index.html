@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NoRightTurns — Avoid Uncontrolled Turns Across Traffic (AU & US)</title>
+  <meta
+    name="description"
+    content="UPS ORION–inspired edge-based OpenStreetMap router that routes around stressful uncontrolled turns across oncoming traffic — right turns in Australia, left turns in the USA."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NoRightTurns — Avoid Uncontrolled Turns Across Traffic" />
+  <meta
+    property="og:description"
+    content="Interactive OpenStreetMap router that avoids uncontrolled across-traffic turns (right turns in AU, left turns in US). Runs 100% in your browser."
+  />
+  <meta property="og:image" content="https://rob-chapman.github.io/no-left-turns/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NoRightTurns — Avoid Uncontrolled Turns Across Traffic" />
+  <meta
+    name="twitter:description"
+    content="UPS-style edge-based router that dodges stressful uncontrolled turns across traffic. Try Brisbane (Milton Rd), Sydney, Melbourne, or SF."
+  />
+  <meta name="twitter:image" content="https://rob-chapman.github.io/no-left-turns/og-preview.png" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile floating top bar -->
+    <div class="mobile-topbar">
+      <div class="mobile-brand">
+        <span class="brand-icon-sm" id="mobile-brand-icon">↰</span>
+        <span class="mobile-title" id="mobile-brand-title">NoRightTurns</span>
+        <span class="au-pill" id="mobile-region-pill">AU</span>
+      </div>
+      <div class="mobile-topbar-actions">
+        <button class="mobile-region-toggle" id="btn-mobile-region" title="Switch AU / US">🇦🇺 AU ⇄ US</button>
+        <button class="mobile-sheet-btn" id="btn-mobile-sheet" aria-expanded="false">Controls</button>
+      </div>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sheet-handle-bar" id="sheet-handle-bar" role="button" tabindex="0" aria-label="Toggle route panel">
+        <span class="sheet-pill"></span>
+        <div class="mobile-mini-summary" id="mobile-mini-summary">
+          <span class="mini-route-name" id="mini-route-name">Tap for controls &amp; directions</span>
+          <span class="mini-badge" id="mini-badge"></span>
+        </div>
+      </div>
+
+      <header class="brand">
+        <div class="brand-icon" id="brand-icon" title="No Right Turns">↰</div>
+        <div>
+          <h1><span id="brand-title">NoRightTurns</span> <span class="au-pill" id="region-pill">AU</span></h1>
+          <p class="subtitle" id="brand-subtitle">UPS-style edge-based router for left-hand traffic</p>
+        </div>
+      </header>
+
+      <div class="region-switch" role="tablist" aria-label="Traffic region">
+        <button class="region-btn active" data-region="au">🇦🇺 Australia · No Rights</button>
+        <button class="region-btn" data-region="us">🇺🇸 USA · No Lefts</button>
+      </div>
+
+      <section class="panel">
+        <div class="section-label" id="demos-label">Instant Australian Demos</div>
+        <div class="preset-row" id="preset-row"></div>
+      </section>
+
+      <section class="panel">
+        <div class="input-group">
+          <span class="pin-badge pin-a">A</span>
+          <div class="autocomplete-wrap">
+            <input
+              id="input-start"
+              type="text"
+              placeholder="Start address or click map..."
+              autocomplete="off"
+            />
+            <div id="results-start" class="dropdown hidden"></div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <span class="pin-badge pin-b">B</span>
+          <div class="autocomplete-wrap">
+            <input
+              id="input-end"
+              type="text"
+              placeholder="Destination or click map..."
+              autocomplete="off"
+            />
+            <div id="results-end" class="dropdown hidden"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-route" class="btn btn-primary">Route</button>
+          <button id="btn-swap" class="btn btn-ghost" title="Swap A and B">⇅ Swap</button>
+          <button id="btn-clear" class="btn btn-ghost" title="Clear points">✕ Clear</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="slider-header">
+          <label for="penalty-slider" id="penalty-title">Right-Turn Avoidance</label>
+          <span id="penalty-label" class="badge badge-green">UPS Standard (+180s)</span>
+        </div>
+        <input
+          id="penalty-slider"
+          type="range"
+          min="0"
+          max="4"
+          step="1"
+          value="2"
+        />
+        <div class="slider-ticks">
+          <span>Off</span>
+          <span>Mild</span>
+          <span>UPS</span>
+          <span>High</span>
+          <span>Strict</span>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle">
+            <input id="chk-signals" type="checkbox" />
+            <span id="lbl-signals">Allow right turns at traffic lights (uncontrolled only)</span>
+          </label>
+          <label class="toggle">
+            <input id="chk-oneway" type="checkbox" checked />
+            <span id="lbl-oneway">Allow one-way → one-way right turns</span>
+          </label>
+          <label class="toggle">
+            <input id="chk-compare" type="checkbox" checked />
+            <span>Overlay standard fastest route</span>
+          </label>
+          <label class="toggle">
+            <input id="chk-markers" type="checkbox" checked />
+            <span>Show turn markers on map</span>
+          </label>
+        </div>
+      </section>
+
+      <div id="status-banner" class="status hidden"></div>
+
+      <section id="comparison-section" class="panel hidden">
+        <div class="section-header-row">
+          <span class="section-label">Route Comparison</span>
+          <div class="action-btns">
+            <button id="btn-share" class="btn btn-sm btn-outline" title="Copy shareable link to this route">🔗 Share</button>
+            <button id="btn-gpx" class="btn btn-sm btn-outline" title="Download GPX 1.1 file">⬇ GPX</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-col col-std">
+            <div class="col-title">Standard</div>
+            <div class="metric">
+              <span class="metric-val" id="std-rights">-</span>
+              <span class="metric-lbl" id="std-turn-lbl">Right turns</span>
+            </div>
+            <div class="metric-sub metric-unctl" id="std-unctl"></div>
+            <div class="metric-sub" id="std-dist">-</div>
+            <div class="metric-sub" id="std-time">-</div>
+          </div>
+
+          <div class="compare-col col-nrt">
+            <div class="col-title" id="nrt-col-title">No-Right-Turns</div>
+            <div class="metric">
+              <span class="metric-val" id="nrt-rights">-</span>
+              <span class="metric-lbl" id="nrt-turn-lbl">Right turns</span>
+            </div>
+            <div class="metric-sub metric-unctl" id="nrt-unctl"></div>
+            <div class="metric-sub" id="nrt-dist">-</div>
+            <div class="metric-sub" id="nrt-time">-</div>
+          </div>
+        </div>
+
+        <div id="savings-pill" class="savings-pill"></div>
+        <div id="graph-meta" class="graph-meta"></div>
+      </section>
+
+      <section id="directions-section" class="panel directions-panel hidden">
+        <div class="section-label">Turn-by-Turn Directions</div>
+        <ol id="directions-list" class="directions-list"></ol>
+      </section>
+    </aside>
+
+    <main class="map-wrap">
+      <div id="map"></div>
+      <div class="map-hint" id="map-hint">
+        Click anywhere on the map to set <strong>Start (A)</strong> and <strong>Destination (B)</strong>, or pick a city demo.
+      </div>
+      <div class="map-legend">
+        <span class="legend-item"><i class="swatch swatch-nrt"></i> <span id="legend-route">No-Right-Turns</span></span>
+        <span class="legend-item"><i class="swatch swatch-std"></i> Standard</span>
+        <span class="legend-item"><i class="dot dot-left"></i> <span id="legend-safe">Left</span></span>
+        <span class="legend-item"><i class="dot dot-right"></i> <span id="legend-avoid">Right</span></span>
+        <span class="legend-item"><i class="dot dot-rb"></i> Roundabout</span>
+      </div>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
